@@ -7,303 +7,276 @@
 <style>
   body {
     font-family: "Courier New", "Liberation Mono", monospace;
-    background: #ffffff;
-    color: #000000;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 30px 20px;
+    background: #faf9f6;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 20px;
   }
+  .container { max-width: 860px; margin: 0 auto; }
   .nav-back {
     display: inline-block;
     font-family: inherit;
     font-size: 12px;
     color: #E8590C;
     text-decoration: none;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     border: 1px solid #E8590C;
-    padding: 6px 14px;
+    padding: 5px 12px;
   }
   .nav-back:hover { background: #E8590C; color: #fff; }
-  h1 {
-    color: #E8590C;
-    font-weight: normal;
-    font-size: 20px;
-    margin-bottom: 4px;
-  }
-  p.subtitulo {
-    color: #444;
-    margin-top: 0;
-    font-size: 14px;
-  }
-  .nota-pipeline {
-    background: #faf6ff;
-    border-left: 3px solid #9B7FC7;
-    padding: 8px 12px;
-    font-size: 12px;
-    color: #333;
-    margin: 16px 0;
-    line-height: 1.5;
-  }
+  h1 { color: #1a1a1a; font-size: 18px; font-weight: bold; margin: 0 0 2px 0; letter-spacing: 1px; }
+  .periodo-label { color: #E8590C; font-size: 15px; font-weight: bold; display: inline; }
+  .total-label { color: #888; font-size: 14px; float: right; letter-spacing: 1px; }
+  .sub { font-size: 12px; color: #888; margin: 2px 0 16px 0; }
   .controles {
-    margin: 24px 0;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+    margin: 0 0 18px 0;
+    display: flex; gap: 6px; flex-wrap: wrap;
   }
-  .btn-periodo {
-    font-family: "Courier New", "Liberation Mono", monospace;
-    background: #ffffff;
-    border: 2px solid #C9B7E7;
-    color: #534AB7;
-    padding: 8px 16px;
-    cursor: pointer;
-    font-size: 13px;
+  .btn {
+    font-family: inherit; font-size: 12px;
+    padding: 7px 14px; cursor: pointer;
+    background: #fff; border: 1.5px solid #ccc; color: #555;
   }
-  .btn-periodo:hover {
-    background: #EEEDFE;
-  }
-  .btn-periodo.activo {
-    background: #E8590C;
-    border-color: #E8590C;
-    color: white;
-  }
-  svg { display: block; margin: 0 auto; }
-  .zona {
-    stroke-width: 2;
-    cursor: pointer;
-    transition: fill-opacity 0.3s;
-  }
-  .zona:hover { stroke-width: 3; }
-  .etiqueta {
-    font-family: "Courier New", "Liberation Mono", monospace;
-    font-size: 13px;
-    text-anchor: middle;
-    fill: #000;
-    pointer-events: none;
-  }
-  .numero {
-    font-family: "Courier New", "Liberation Mono", monospace;
-    font-size: 22px;
-    font-weight: bold;
-    text-anchor: middle;
-    pointer-events: none;
-  }
-  #tooltip {
-    position: absolute;
-    background: #000;
-    color: #fff;
-    padding: 6px 10px;
-    font-family: "Courier New", "Liberation Mono", monospace;
-    font-size: 12px;
-    border-radius: 3px;
-    pointer-events: none;
-    display: none;
-    z-index: 20;
-  }
-  .resumen {
-    margin-top: 24px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 10px;
-  }
-  .resumen-card {
+  .btn:hover { border-color: #E8590C; color: #E8590C; }
+  .btn.activo { background: #E8590C; border-color: #E8590C; color: #fff; }
+
+  .mapa-wrapper {
+    position: relative;
     background: #fff;
-    border: 1px solid #dedede;
-    border-top: 3px solid #C9B7E7;
-    padding: 10px 12px;
-    text-align: center;
+    border: 1px solid #e0e0e0;
+    padding: 20px;
   }
-  .resumen-card .num { font-size: 22px; font-weight: bold; color: #3C3489; }
-  .resumen-card .lbl { font-size: 10px; color: #666; margin-top: 2px; }
-  .barrios-top {
-    margin-top: 20px;
-    border: 1px solid #dedede;
-    padding: 16px 20px;
-  }
-  .barrios-top h3 { color: #E8590C; font-size: 13px; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 0.5px; }
-  .barrio-row {
-    display: flex;
-    align-items: center;
-    margin-bottom: 6px;
+  svg { display: block; width: 100%; height: auto; }
+
+  .comuna-path { stroke-width: 2; fill-opacity: 0.55; cursor: pointer; transition: fill-opacity 0.2s; }
+  .comuna-path:hover { fill-opacity: 0.78; stroke-width: 2.5; }
+
+  .circle-caso { fill: #a03030; stroke: #fff; stroke-width: 2; }
+  .circle-text { fill: #fff; font-family: "Courier New", monospace; font-weight: bold; text-anchor: middle; dominant-baseline: central; }
+  .comuna-label { font-family: "Courier New", monospace; font-size: 13px; fill: #666; letter-spacing: 2px; text-anchor: middle; }
+
+  .rio { fill: #c8d8e8; fill-opacity: 0.45; stroke: none; }
+  .rio-label { font-family: "Courier New", monospace; font-size: 10px; fill: #8899aa; letter-spacing: 3px; }
+
+  .barrio-label { font-family: "Courier New", monospace; font-size: 9.5px; fill: #333; font-weight: bold; letter-spacing: 0.5px; }
+
+  .panel-fi {
+    background: #faf9f6;
+    border: 1.5px solid #ddd;
+    padding: 14px 18px;
+    margin-top: 16px;
     font-size: 12px;
+    line-height: 1.6;
   }
-  .barrio-name { width: 130px; }
-  .barrio-bar-bg { flex: 1; height: 14px; background: #f0eaf9; position: relative; }
-  .barrio-bar { height: 100%; background: #C9B7E7; }
-  .barrio-val { width: 40px; text-align: right; font-weight: bold; color: #3C3489; margin-left: 8px; }
-  .leyenda { margin-top: 16px; font-size: 12px; color: #444; }
-  .fuente { margin-top: 30px; font-size: 11px; color: #888; border-top: 1px solid #dedede; padding-top: 12px; }
+  .panel-fi h3 { margin: 0 0 8px 0; font-size: 13px; letter-spacing: 2px; }
+  .panel-fi .par { margin: 4px 0; }
+  .panel-fi .dashed { letter-spacing: 3px; color: #333; }
+  .panel-fi .gray { color: #999; font-style: italic; }
+
+  .leyenda-colores {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px; font-size: 11px; color: #666;
+  }
+  .leyenda-item { display: flex; align-items: center; gap: 4px; }
+  .leyenda-swatch { width: 14px; height: 14px; border: 1px solid #ccc; }
+
+  .nota { font-size: 11px; color: #888; margin-top: 14px; border-top: 1px solid #e0e0e0; padding-top: 10px; line-height: 1.5; }
+
+  #tooltip {
+    position: fixed; background: #1a1a1a; color: #fff;
+    padding: 6px 10px; font-family: inherit; font-size: 11px;
+    pointer-events: none; display: none; z-index: 100; white-space: nowrap;
+  }
 </style>
 </head>
 <body>
+<div class="container">
 
 <a class="nav-back" href="index.html">← Volver al Dashboard</a>
 
-<h1>Concentración de casos documentados por comuna</h1>
-<p class="subtitulo">Estrategia Mi Vida — Observatorio de Homicidios NNAJ, Quibdó, Chocó</p>
+<h1>CONCENTRACIÓN DE CASOS POR COMUNA</h1>
+<div style="overflow:hidden;">
+  <span class="periodo-label" id="labelPeriodo">TOTAL ACUMULADO</span>
+  <span class="total-label" id="labelTotal">222 CASOS</span>
+</div>
+<div class="sub">Tamaño del círculo proporcional al número de casos por comuna. Incluye los barrios asignados a comuna sin polígono propio.</div>
 
-<div class="nota-pipeline">
-  <strong>Nota metodológica:</strong> Este mapa muestra <strong>222 fichas</strong> con barrio y comuna identificados, procesadas a través de la pipeline de georreferenciación comunitaria (cartografía social). Las 254 fichas del informe analítico incluyen 32 casos adicionales sin barrio o comuna asignable. Las dos pipelines no deben confundirse.
+<div class="controles">
+  <button class="btn activo" data-p="Total">Total</button>
+  <button class="btn" data-p="2015-2019">2015–2019</button>
+  <button class="btn" data-p="2020-2022">2020–2022</button>
+  <button class="btn" data-p="2023-2026">2023–2026</button>
 </div>
 
-<div class="controles" id="controles"></div>
-
-<div style="position:relative;">
-  <svg id="mapa" viewBox="0 0 800 900" width="100%" style="max-width:600px;"></svg>
+<div class="mapa-wrapper">
+  <svg id="mapa" viewBox="0 0 620 920"></svg>
   <div id="tooltip"></div>
 </div>
 
-<div class="resumen" id="resumen"></div>
-
-<div class="barrios-top">
-  <h3>Barrios con mayor concentración de casos (total)</h3>
-  <div id="barrios-list"></div>
+<div class="panel-fi" id="panelFI">
+  <h3>FRONTERAS INVISIBLES</h3>
+  <div class="par">Cruces mencionados explícitamente como causa de un homicidio:</div>
+  <div class="par"><span class="dashed">---</span> Samper ↔ Buenos Aires</div>
+  <div class="par"><span class="dashed">---</span> Buenos Aires ↔ Los Claveles (sector)</div>
+  <div class="par" style="margin-top:8px;">Frontera documentada sin par específico:<br>Reposo, Monserrate, Kennedy, Porvenir, Medrano, Playita, Alfonso López.</div>
+  <div class="par gray">Los Álamos, San Vicente y Jardín también la registran, pero no tienen polígono en el mapa manuscrito.</div>
 </div>
 
-<div class="leyenda">El tamaño y la intensidad del color reflejan el número de casos en el período seleccionado. Pasa el cursor o toca cada zona para ver el detalle.</div>
+<div class="leyenda-colores">
+  <div class="leyenda-item"><div class="leyenda-swatch" style="background:#c6daf0;"></div>C1</div>
+  <div class="leyenda-item"><div class="leyenda-swatch" style="background:#f5d0d0;"></div>C2</div>
+  <div class="leyenda-item"><div class="leyenda-swatch" style="background:#e8dfc0;"></div>C3</div>
+  <div class="leyenda-item"><div class="leyenda-swatch" style="background:#c8e6c8;"></div>C4</div>
+  <div class="leyenda-item"><div class="leyenda-swatch" style="background:#f5e6b8;"></div>C5</div>
+  <div class="leyenda-item"><div class="leyenda-swatch" style="background:#d8d0e8;"></div>C6</div>
+  <div class="leyenda-item"><span style="color:#c4a020;">⚠</span> Frontera invisible</div>
+  <div class="leyenda-item"><span style="font-size:13px;">⊕</span> Hospital</div>
+  <div class="leyenda-item"><span style="font-size:13px;">◼</span> Est. policía</div>
+</div>
 
-<div class="fuente">
+<div class="nota">
   Fuente: Observatorio Mi Vida, Fundación Círculo de Estudios Culturales y Políticos.<br>
-  Datos agregados por comuna — no se muestran ubicaciones de casos individuales, por protección de identidad.<br>
-  La georreferenciación se basa en cartografía social comunitaria, no en demarcación oficial municipal (inexistente a la fecha).
+  Pipeline de georreferenciación: 222 fichas con barrio y comuna identificados (de 254 documentadas).<br>
+  La georreferenciación se basa en cartografía social comunitaria — no existe demarcación oficial municipal de barrios a la fecha.
+</div>
+
 </div>
 
 <script>
-// ===== DATOS REALES — Pipeline del mapa (222 fichas con barrio+comuna) =====
 const datos = {
-  "Total":     {"Comuna 1":107,"Comuna 2":23,"Comuna 3":8,"Comuna 4":24,"Comuna 5":31,"Comuna 6":29},
-  "2015-2019": {"Comuna 1":22,"Comuna 2":17,"Comuna 3":0,"Comuna 4":5,"Comuna 5":12,"Comuna 6":3},
-  "2020-2022": {"Comuna 1":58,"Comuna 2":13,"Comuna 3":1,"Comuna 4":6,"Comuna 5":15,"Comuna 6":4},
-  "2023-2026": {"Comuna 1":22,"Comuna 2":7,"Comuna 3":2,"Comuna 4":5,"Comuna 5":16,"Comuna 6":4}
+  "Total":     {c1:107, c2:23, c3:8, c4:24, c5:31, c6:29, total:222, label:"TOTAL ACUMULADO"},
+  "2015-2019": {c1:22,  c2:17, c3:0, c4:5,  c5:12, c6:3,  total:59,  label:"2015–2019"},
+  "2020-2022": {c1:58,  c2:13, c3:1, c4:6,  c5:15, c6:4,  total:97,  label:"2020–2022"},
+  "2023-2026": {c1:22,  c2:7,  c3:2, c4:5,  c5:16, c6:4,  total:56,  label:"2023–2026"}
 };
 
-// Totales corregidos del dataset final (222 fichas): C1:107, C5:31, C6:29, C4:24, C2:23, C3:8
-// Los períodos usan cifras del cálculo inicial — la suma de períodos puede diferir levemente del total
-// por fichas sin fecha válida. Esto es transparente y esperable.
-
-const barriosTop = [
-  {nombre:"Kennedy", casos:12, comuna:"C1"},
-  {nombre:"Buenos Aires", casos:11, comuna:"C1"},
-  {nombre:"Los Álamos", casos:8, comuna:"—"},
-  {nombre:"Cabí", casos:8, comuna:"C6"},
-  {nombre:"San Vicente", casos:8, comuna:"C4"},
-  {nombre:"Medrano", casos:6, comuna:"C5"},
-  {nombre:"Samper", casos:4, comuna:"C1"},
-  {nombre:"Reposo", casos:4, comuna:"C1"},
-  {nombre:"Obrero", casos:4, comuna:"C1"},
-  {nombre:"Poblado", casos:4, comuna:"C6"},
-  {nombre:"Obapo", casos:4, comuna:"C6"},
-  {nombre:"Alfonso López", casos:4, comuna:"C5"}
+/* Shapes traced from the Claude Design map in the informe docx.
+   C1 = top-left (blue), big. C2 = right-center (pink).
+   C3 = small left-center (olive). C4 = small left-lower (green).
+   C5 = center-lower (yellow). C6 = right-lower, largest area (purple). */
+const comunas = [
+  { id:"c1", fill:"#c6daf0", stroke:"#7ba4cc", label:"COMUNA  1", lx:255, ly:115,
+    d:"M 95,40 C 140,28 220,22 290,28 C 340,32 390,50 410,85 C 425,115 418,165 408,215 C 398,265 378,315 352,360 C 330,395 295,430 245,448 C 200,462 150,460 118,442 C 90,425 68,395 55,350 C 42,305 40,245 45,185 C 50,130 65,80 95,40 Z",
+    cx:245, cy:215 },
+  { id:"c2", fill:"#f5d0d0", stroke:"#d07070", label:"COMUNA  2", lx:445, ly:365,
+    d:"M 408,215 C 425,210 460,218 498,240 C 535,262 565,295 582,335 C 595,365 590,405 570,438 C 550,468 522,490 485,502 C 448,510 410,502 378,488 C 352,476 335,455 325,430 C 318,408 322,388 335,370 C 348,352 368,338 385,305 C 395,275 402,245 408,215 Z",
+    cx:448, cy:375 },
+  { id:"c3", fill:"#e8dfc0", stroke:"#b5a060", label:"COMUNA  3", lx:158, ly:518,
+    d:"M 118,442 C 138,448 165,458 195,472 C 215,482 232,498 238,518 C 242,538 236,558 225,575 C 215,590 198,600 178,605 C 158,608 135,602 115,592 C 98,582 82,568 72,548 C 62,528 60,505 68,485 C 75,465 92,450 118,442 Z",
+    cx:155, cy:522 },
+  { id:"c4", fill:"#c8e6c8", stroke:"#5a9a5a", label:"COMUNA  4", lx:148, ly:668,
+    d:"M 115,592 C 135,600 158,608 178,605 C 198,615 218,632 228,655 C 238,678 236,705 225,725 C 215,745 198,758 178,765 C 158,772 135,770 118,762 C 100,752 85,735 75,715 C 65,695 62,672 68,652 C 75,632 88,615 100,602 C 105,596 110,594 115,592 Z",
+    cx:152, cy:678 },
+  { id:"c5", fill:"#f5e6b8", stroke:"#c8a030", label:"COMUNA  5", lx:308, ly:655,
+    d:"M 225,575 C 248,568 278,558 310,550 C 340,545 368,542 392,548 C 412,555 428,568 438,585 C 448,605 448,630 442,658 C 435,685 422,710 405,728 C 388,742 368,752 342,755 C 318,758 290,752 265,742 C 242,732 225,718 218,698 C 212,678 215,658 218,638 C 222,618 224,598 225,575 Z",
+    cx:328, cy:652 },
+  { id:"c6", fill:"#d8d0e8", stroke:"#8878b0", label:"COMUNA  6", lx:498, ly:698,
+    d:"M 438,585 C 450,562 468,535 485,502 C 505,492 535,488 562,495 C 585,505 605,528 615,558 C 622,590 618,632 610,672 C 602,712 588,755 568,795 C 548,835 525,870 500,895 C 475,915 448,925 425,918 C 405,912 390,895 382,870 C 378,845 382,815 390,785 C 398,755 410,725 420,698 C 428,675 432,650 435,625 C 436,605 437,592 438,585 Z",
+    cx:502, cy:718 }
 ];
 
-const zonas = {
-  "Comuna 1": { cx:230, cy:190, path:"M 120,20 L 380,20 L 420,80 L 400,180 L 380,280 L 350,340 L 280,380 L 180,400 L 100,380 L 60,300 L 50,200 L 70,100 Z" },
-  "Comuna 2": { cx:560, cy:290, path:"M 400,180 L 500,160 L 620,170 L 720,220 L 750,320 L 700,400 L 580,420 L 460,400 L 400,340 L 380,280 Z" },
-  "Comuna 3": { cx:120, cy:480, path:"M 100,380 L 180,400 L 220,460 L 210,540 L 160,580 L 90,570 L 40,520 L 30,440 L 60,400 Z" },
-  "Comuna 4": { cx:140, cy:665, path:"M 90,570 L 160,580 L 210,540 L 240,600 L 230,700 L 170,760 L 90,750 L 50,680 L 60,600 Z" },
-  "Comuna 5": { cx:350, cy:630, path:"M 210,540 L 280,520 L 380,540 L 460,560 L 480,620 L 460,700 L 380,740 L 300,730 L 230,700 L 240,600 Z" },
-  "Comuna 6": { cx:600, cy:700, path:"M 460,560 L 580,420 L 700,400 L 780,460 L 800,600 L 760,750 L 680,880 L 600,960 L 480,980 L 400,900 L 420,780 L 460,700 L 480,620 Z" }
-};
+function circleR(val, max){ return Math.max(12, 12 + 32 * Math.sqrt(val/max)); }
 
-const periodos = Object.keys(datos);
-let periodoActual = "Total";
-
-function dibujar(periodo) {
-  periodoActual = periodo;
-  const valores = datos[periodo];
-  const maximo = Math.max(...Object.values(datos["Total"]));
+function render(periodo){
+  const d = datos[periodo];
+  const max = datos["Total"].c1;
   const svg = document.getElementById("mapa");
-  svg.innerHTML = "";
+  let h = "";
 
-  for (const [nombre, info] of Object.entries(zonas)) {
-    const valor = valores[nombre];
-    const opacidad = 0.15 + 0.65 * (valor / maximo);
+  // Río Atrato
+  h += `<path class="rio" d="M 28,0 Q 32,150 26,300 Q 18,450 14,600 Q 12,750 18,920 L 0,920 L 0,0 Z"/>`;
+  h += `<text class="rio-label" transform="translate(12,860) rotate(-90)">RÍO  ATRATO</text>`;
 
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", info.path);
-    path.setAttribute("class", "zona");
-    path.setAttribute("fill", "#C9B7E7");
-    path.setAttribute("fill-opacity", opacidad.toFixed(2));
-    path.setAttribute("stroke", "#534AB7");
-    path.addEventListener("mousemove", (e) => mostrarTooltip(e, nombre, valor));
-    path.addEventListener("mouseleave", ocultarTooltip);
-    path.addEventListener("touchstart", (e) => {
-      e.preventDefault();
-      const t = e.touches[0];
-      mostrarTooltip({pageX:t.pageX, pageY:t.pageY}, nombre, valor);
-      setTimeout(ocultarTooltip, 2000);
-    });
-    svg.appendChild(path);
+  // Puente (three parallel lines)
+  h += `<line x1="18" y1="443" x2="62" y2="443" stroke="#333" stroke-width="2.5"/>`;
+  h += `<line x1="18" y1="447" x2="62" y2="447" stroke="#333" stroke-width="2.5"/>`;
+  h += `<line x1="18" y1="451" x2="62" y2="451" stroke="#333" stroke-width="2.5"/>`;
 
-    const numero = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    numero.setAttribute("x", info.cx);
-    numero.setAttribute("y", info.cy);
-    numero.setAttribute("class", "numero");
-    numero.setAttribute("fill", "#3C3489");
-    numero.textContent = valor;
-    svg.appendChild(numero);
-
-    const etiqueta = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    etiqueta.setAttribute("x", info.cx);
-    etiqueta.setAttribute("y", info.cy + 22);
-    etiqueta.setAttribute("class", "etiqueta");
-    etiqueta.textContent = nombre;
-    svg.appendChild(etiqueta);
-  }
-
-  document.querySelectorAll(".btn-periodo").forEach(b => {
-    b.classList.toggle("activo", b.dataset.periodo === periodo);
+  // Commune polygons
+  comunas.forEach(c => {
+    h += `<path class="comuna-path" fill="${c.fill}" stroke="${c.stroke}" d="${c.d}"
+      onmousemove="tt(event,'${c.label.trim()}',${d[c.id]})"
+      onmouseleave="ht()"
+      ontouchstart="tt(event,'${c.label.trim()}',${d[c.id]});setTimeout(ht,2500)"/>`;
   });
 
-  // Update summary cards
-  const resumen = document.getElementById("resumen");
-  const total = Object.values(valores).reduce((a,b) => a+b, 0);
-  const maxComuna = Object.entries(valores).sort((a,b) => b[1]-a[1])[0];
-  resumen.innerHTML = `
-    <div class="resumen-card"><div class="num">${total}</div><div class="lbl">casos en ${periodo}</div></div>
-    <div class="resumen-card"><div class="num">${maxComuna[0].replace("Comuna ","C")}</div><div class="lbl">mayor concentración</div></div>
-    <div class="resumen-card"><div class="num">${maxComuna[1]}</div><div class="lbl">casos en ${maxComuna[0]}</div></div>
-    <div class="resumen-card"><div class="num">${((maxComuna[1]/total)*100).toFixed(0)}%</div><div class="lbl">del total en esa comuna</div></div>
-  `;
+  // Commune labels
+  comunas.forEach(c => {
+    h += `<text class="comuna-label" x="${c.lx}" y="${c.ly}">${c.label}</text>`;
+  });
+
+  // Proportional circles + numbers
+  comunas.forEach(c => {
+    const val = d[c.id];
+    const r = circleR(val, max);
+    const fs = val >= 100 ? 20 : val >= 10 ? 16 : 14;
+    h += `<circle class="circle-caso" cx="${c.cx}" cy="${c.cy}" r="${r}"/>`;
+    h += `<text class="circle-text" x="${c.cx}" y="${c.cy}" font-size="${fs}">${val}</text>`;
+  });
+
+  // Barrio markers + fronteras invisibles (Total view only)
+  if(periodo === "Total"){
+    // Kennedy
+    h += `<text class="barrio-label" x="88" y="438">KENNEDY</text>`;
+    h += `<circle cx="78" cy="433" r="5" fill="none" stroke="#333" stroke-width="1.5"/>`;
+    h += `<circle cx="78" cy="433" r="2" fill="#333"/>`;
+
+    // Reposo 1
+    h += `<text class="barrio-label" x="115" y="378">REPOSO 1</text>`;
+    h += `<circle cx="105" cy="373" r="5" fill="none" stroke="#333" stroke-width="1.5"/>`;
+    h += `<circle cx="105" cy="373" r="2" fill="#333"/>`;
+
+    // Buenos Aires
+    h += `<text class="barrio-label" x="195" y="358">BUENOS AIRES</text>`;
+    h += `<circle cx="185" cy="353" r="5" fill="none" stroke="#333" stroke-width="1.5"/>`;
+    h += `<circle cx="185" cy="353" r="2" fill="#333"/>`;
+
+    // Dashed line Buenos Aires → Los Claveles
+    h += `<line x1="210" y1="355" x2="318" y2="368" stroke="#333" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+    h += `<text class="barrio-label" x="322" y="365">LOS CLAVELES</text>`;
+    h += `<circle cx="318" cy="368" r="4" fill="none" stroke="#333" stroke-width="1" stroke-dasharray="3,2"/>`;
+
+    // Fronteras invisibles ⚠
+    const warns = [[98,458],[118,478],[310,452],[345,472],[282,705],[295,722]];
+    warns.forEach(([x,y]) => {
+      h += `<text x="${x}" y="${y}" font-size="14" fill="#c4a020" text-anchor="middle">⚠</text>`;
+    });
+
+    // Hospital
+    h += `<circle cx="268" cy="548" r="9" fill="#fff" stroke="#d04040" stroke-width="1.5"/>`;
+    h += `<text x="268" y="552" font-size="13" fill="#d04040" text-anchor="middle" font-weight="bold">+</text>`;
+
+    // Estación de policía
+    h += `<rect x="225" y="498" width="14" height="14" fill="#4a6a8a" stroke="#fff" stroke-width="1" rx="1"/>`;
+    h += `<rect x="229" y="502" width="6" height="6" fill="#fff" rx="0.5"/>`;
+  }
+
+  svg.innerHTML = h;
+
+  document.getElementById("labelPeriodo").textContent = d.label;
+  document.getElementById("labelTotal").textContent = d.total + "  CASOS";
+  document.getElementById("panelFI").style.display = periodo === "Total" ? "block" : "none";
+
+  document.querySelectorAll(".btn").forEach(b => {
+    b.classList.toggle("activo", b.dataset.p === periodo);
+  });
 }
 
-function mostrarTooltip(e, nombre, valor) {
-  const tt = document.getElementById("tooltip");
-  tt.style.display = "block";
-  tt.style.left = (e.pageX + 12) + "px";
-  tt.style.top = (e.pageY - 10) + "px";
-  tt.textContent = `${nombre}: ${valor} casos (${periodoActual})`;
+function tt(e, nombre, val){
+  const t = document.getElementById("tooltip");
+  const ev = e.touches ? e.touches[0] : e;
+  t.style.display = "block";
+  t.style.left = (ev.clientX+14)+"px";
+  t.style.top = (ev.clientY-8)+"px";
+  t.textContent = nombre+": "+val+" casos";
 }
-function ocultarTooltip() {
-  document.getElementById("tooltip").style.display = "none";
-}
+function ht(){ document.getElementById("tooltip").style.display = "none"; }
 
-// Build period buttons
-const controles = document.getElementById("controles");
-periodos.forEach(p => {
-  const btn = document.createElement("button");
-  btn.className = "btn-periodo";
-  btn.dataset.periodo = p;
-  btn.textContent = p;
-  btn.onclick = () => dibujar(p);
-  controles.appendChild(btn);
+document.querySelectorAll(".btn").forEach(b => {
+  b.addEventListener("click", () => render(b.dataset.p));
 });
 
-// Build barrios chart
-const barList = document.getElementById("barrios-list");
-const maxBarrio = barriosTop[0].casos;
-barriosTop.forEach(b => {
-  const pct = (b.casos / maxBarrio * 100).toFixed(0);
-  barList.innerHTML += `
-    <div class="barrio-row">
-      <span class="barrio-name">${b.nombre}</span>
-      <div class="barrio-bar-bg"><div class="barrio-bar" style="width:${pct}%"></div></div>
-      <span class="barrio-val">${b.casos}</span>
-    </div>`;
-});
-
-dibujar("Total");
+render("Total");
 </script>
-
 </body>
 </html>
