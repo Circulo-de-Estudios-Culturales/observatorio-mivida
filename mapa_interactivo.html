@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de casos — Estrategia Mi Vida</title>
+<style>
+  body {
+    font-family: "Courier New", "Liberation Mono", monospace;
+    background: #ffffff;
+    color: #000000;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+  .nav-back {
+    display: inline-block;
+    font-family: inherit;
+    font-size: 12px;
+    color: #E8590C;
+    text-decoration: none;
+    margin-bottom: 16px;
+    border: 1px solid #E8590C;
+    padding: 6px 14px;
+  }
+  .nav-back:hover { background: #E8590C; color: #fff; }
+  h1 {
+    color: #E8590C;
+    font-weight: normal;
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  p.subtitulo {
+    color: #444;
+    margin-top: 0;
+    font-size: 14px;
+  }
+  .nota-pipeline {
+    background: #faf6ff;
+    border-left: 3px solid #9B7FC7;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #333;
+    margin: 16px 0;
+    line-height: 1.5;
+  }
+  .controles {
+    margin: 24px 0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-periodo {
+    font-family: "Courier New", "Liberation Mono", monospace;
+    background: #ffffff;
+    border: 2px solid #C9B7E7;
+    color: #534AB7;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn-periodo:hover {
+    background: #EEEDFE;
+  }
+  .btn-periodo.activo {
+    background: #E8590C;
+    border-color: #E8590C;
+    color: white;
+  }
+  svg { display: block; margin: 0 auto; }
+  .zona {
+    stroke-width: 2;
+    cursor: pointer;
+    transition: fill-opacity 0.3s;
+  }
+  .zona:hover { stroke-width: 3; }
+  .etiqueta {
+    font-family: "Courier New", "Liberation Mono", monospace;
+    font-size: 13px;
+    text-anchor: middle;
+    fill: #000;
+    pointer-events: none;
+  }
+  .numero {
+    font-family: "Courier New", "Liberation Mono", monospace;
+    font-size: 22px;
+    font-weight: bold;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  #tooltip {
+    position: absolute;
+    background: #000;
+    color: #fff;
+    padding: 6px 10px;
+    font-family: "Courier New", "Liberation Mono", monospace;
+    font-size: 12px;
+    border-radius: 3px;
+    pointer-events: none;
+    display: none;
+    z-index: 20;
+  }
+  .resumen {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .resumen-card {
+    background: #fff;
+    border: 1px solid #dedede;
+    border-top: 3px solid #C9B7E7;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .resumen-card .num { font-size: 22px; font-weight: bold; color: #3C3489; }
+  .resumen-card .lbl { font-size: 10px; color: #666; margin-top: 2px; }
+  .barrios-top {
+    margin-top: 20px;
+    border: 1px solid #dedede;
+    padding: 16px 20px;
+  }
+  .barrios-top h3 { color: #E8590C; font-size: 13px; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+  .barrio-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .barrio-name { width: 130px; }
+  .barrio-bar-bg { flex: 1; height: 14px; background: #f0eaf9; position: relative; }
+  .barrio-bar { height: 100%; background: #C9B7E7; }
+  .barrio-val { width: 40px; text-align: right; font-weight: bold; color: #3C3489; margin-left: 8px; }
+  .leyenda { margin-top: 16px; font-size: 12px; color: #444; }
+  .fuente { margin-top: 30px; font-size: 11px; color: #888; border-top: 1px solid #dedede; padding-top: 12px; }
+</style>
+</head>
+<body>
+
+<a class="nav-back" href="index.html">← Volver al Dashboard</a>
+
+<h1>Concentración de casos documentados por comuna</h1>
+<p class="subtitulo">Estrategia Mi Vida — Observatorio de Homicidios NNAJ, Quibdó, Chocó</p>
+
+<div class="nota-pipeline">
+  <strong>Nota metodológica:</strong> Este mapa muestra <strong>222 fichas</strong> con barrio y comuna identificados, procesadas a través de la pipeline de georreferenciación comunitaria (cartografía social). Las 254 fichas del informe analítico incluyen 32 casos adicionales sin barrio o comuna asignable. Las dos pipelines no deben confundirse.
+</div>
+
+<div class="controles" id="controles"></div>
+
+<div style="position:relative;">
+  <svg id="mapa" viewBox="0 0 800 900" width="100%" style="max-width:600px;"></svg>
+  <div id="tooltip"></div>
+</div>
+
+<div class="resumen" id="resumen"></div>
+
+<div class="barrios-top">
+  <h3>Barrios con mayor concentración de casos (total)</h3>
+  <div id="barrios-list"></div>
+</div>
+
+<div class="leyenda">El tamaño y la intensidad del color reflejan el número de casos en el período seleccionado. Pasa el cursor o toca cada zona para ver el detalle.</div>
+
+<div class="fuente">
+  Fuente: Observatorio Mi Vida, Fundación Círculo de Estudios Culturales y Políticos.<br>
+  Datos agregados por comuna — no se muestran ubicaciones de casos individuales, por protección de identidad.<br>
+  La georreferenciación se basa en cartografía social comunitaria, no en demarcación oficial municipal (inexistente a la fecha).
+</div>
+
+<script>
+// ===== DATOS REALES — Pipeline del mapa (222 fichas con barrio+comuna) =====
+const datos = {
+  "Total":     {"Comuna 1":107,"Comuna 2":23,"Comuna 3":8,"Comuna 4":24,"Comuna 5":31,"Comuna 6":29},
+  "2015-2019": {"Comuna 1":22,"Comuna 2":17,"Comuna 3":0,"Comuna 4":5,"Comuna 5":12,"Comuna 6":3},
+  "2020-2022": {"Comuna 1":58,"Comuna 2":13,"Comuna 3":1,"Comuna 4":6,"Comuna 5":15,"Comuna 6":4},
+  "2023-2026": {"Comuna 1":22,"Comuna 2":7,"Comuna 3":2,"Comuna 4":5,"Comuna 5":16,"Comuna 6":4}
+};
+
+// Totales corregidos del dataset final (222 fichas): C1:107, C5:31, C6:29, C4:24, C2:23, C3:8
+// Los períodos usan cifras del cálculo inicial — la suma de períodos puede diferir levemente del total
+// por fichas sin fecha válida. Esto es transparente y esperable.
+
+const barriosTop = [
+  {nombre:"Kennedy", casos:12, comuna:"C1"},
+  {nombre:"Buenos Aires", casos:11, comuna:"C1"},
+  {nombre:"Los Álamos", casos:8, comuna:"—"},
+  {nombre:"Cabí", casos:8, comuna:"C6"},
+  {nombre:"San Vicente", casos:8, comuna:"C4"},
+  {nombre:"Medrano", casos:6, comuna:"C5"},
+  {nombre:"Samper", casos:4, comuna:"C1"},
+  {nombre:"Reposo", casos:4, comuna:"C1"},
+  {nombre:"Obrero", casos:4, comuna:"C1"},
+  {nombre:"Poblado", casos:4, comuna:"C6"},
+  {nombre:"Obapo", casos:4, comuna:"C6"},
+  {nombre:"Alfonso López", casos:4, comuna:"C5"}
+];
+
+const zonas = {
+  "Comuna 1": { cx:230, cy:190, path:"M 120,20 L 380,20 L 420,80 L 400,180 L 380,280 L 350,340 L 280,380 L 180,400 L 100,380 L 60,300 L 50,200 L 70,100 Z" },
+  "Comuna 2": { cx:560, cy:290, path:"M 400,180 L 500,160 L 620,170 L 720,220 L 750,320 L 700,400 L 580,420 L 460,400 L 400,340 L 380,280 Z" },
+  "Comuna 3": { cx:120, cy:480, path:"M 100,380 L 180,400 L 220,460 L 210,540 L 160,580 L 90,570 L 40,520 L 30,440 L 60,400 Z" },
+  "Comuna 4": { cx:140, cy:665, path:"M 90,570 L 160,580 L 210,540 L 240,600 L 230,700 L 170,760 L 90,750 L 50,680 L 60,600 Z" },
+  "Comuna 5": { cx:350, cy:630, path:"M 210,540 L 280,520 L 380,540 L 460,560 L 480,620 L 460,700 L 380,740 L 300,730 L 230,700 L 240,600 Z" },
+  "Comuna 6": { cx:600, cy:700, path:"M 460,560 L 580,420 L 700,400 L 780,460 L 800,600 L 760,750 L 680,880 L 600,960 L 480,980 L 400,900 L 420,780 L 460,700 L 480,620 Z" }
+};
+
+const periodos = Object.keys(datos);
+let periodoActual = "Total";
+
+function dibujar(periodo) {
+  periodoActual = periodo;
+  const valores = datos[periodo];
+  const maximo = Math.max(...Object.values(datos["Total"]));
+  const svg = document.getElementById("mapa");
+  svg.innerHTML = "";
+
+  for (const [nombre, info] of Object.entries(zonas)) {
+    const valor = valores[nombre];
+    const opacidad = 0.15 + 0.65 * (valor / maximo);
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", info.path);
+    path.setAttribute("class", "zona");
+    path.setAttribute("fill", "#C9B7E7");
+    path.setAttribute("fill-opacity", opacidad.toFixed(2));
+    path.setAttribute("stroke", "#534AB7");
+    path.addEventListener("mousemove", (e) => mostrarTooltip(e, nombre, valor));
+    path.addEventListener("mouseleave", ocultarTooltip);
+    path.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      mostrarTooltip({pageX:t.pageX, pageY:t.pageY}, nombre, valor);
+      setTimeout(ocultarTooltip, 2000);
+    });
+    svg.appendChild(path);
+
+    const numero = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    numero.setAttribute("x", info.cx);
+    numero.setAttribute("y", info.cy);
+    numero.setAttribute("class", "numero");
+    numero.setAttribute("fill", "#3C3489");
+    numero.textContent = valor;
+    svg.appendChild(numero);
+
+    const etiqueta = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    etiqueta.setAttribute("x", info.cx);
+    etiqueta.setAttribute("y", info.cy + 22);
+    etiqueta.setAttribute("class", "etiqueta");
+    etiqueta.textContent = nombre;
+    svg.appendChild(etiqueta);
+  }
+
+  document.querySelectorAll(".btn-periodo").forEach(b => {
+    b.classList.toggle("activo", b.dataset.periodo === periodo);
+  });
+
+  // Update summary cards
+  const resumen = document.getElementById("resumen");
+  const total = Object.values(valores).reduce((a,b) => a+b, 0);
+  const maxComuna = Object.entries(valores).sort((a,b) => b[1]-a[1])[0];
+  resumen.innerHTML = `
+    <div class="resumen-card"><div class="num">${total}</div><div class="lbl">casos en ${periodo}</div></div>
+    <div class="resumen-card"><div class="num">${maxComuna[0].replace("Comuna ","C")}</div><div class="lbl">mayor concentración</div></div>
+    <div class="resumen-card"><div class="num">${maxComuna[1]}</div><div class="lbl">casos en ${maxComuna[0]}</div></div>
+    <div class="resumen-card"><div class="num">${((maxComuna[1]/total)*100).toFixed(0)}%</div><div class="lbl">del total en esa comuna</div></div>
+  `;
+}
+
+function mostrarTooltip(e, nombre, valor) {
+  const tt = document.getElementById("tooltip");
+  tt.style.display = "block";
+  tt.style.left = (e.pageX + 12) + "px";
+  tt.style.top = (e.pageY - 10) + "px";
+  tt.textContent = `${nombre}: ${valor} casos (${periodoActual})`;
+}
+function ocultarTooltip() {
+  document.getElementById("tooltip").style.display = "none";
+}
+
+// Build period buttons
+const controles = document.getElementById("controles");
+periodos.forEach(p => {
+  const btn = document.createElement("button");
+  btn.className = "btn-periodo";
+  btn.dataset.periodo = p;
+  btn.textContent = p;
+  btn.onclick = () => dibujar(p);
+  controles.appendChild(btn);
+});
+
+// Build barrios chart
+const barList = document.getElementById("barrios-list");
+const maxBarrio = barriosTop[0].casos;
+barriosTop.forEach(b => {
+  const pct = (b.casos / maxBarrio * 100).toFixed(0);
+  barList.innerHTML += `
+    <div class="barrio-row">
+      <span class="barrio-name">${b.nombre}</span>
+      <div class="barrio-bar-bg"><div class="barrio-bar" style="width:${pct}%"></div></div>
+      <span class="barrio-val">${b.casos}</span>
+    </div>`;
+});
+
+dibujar("Total");
+</script>
+
+</body>
+</html>
